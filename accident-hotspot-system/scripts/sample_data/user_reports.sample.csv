@@ -1,6 +1,0 @@
-﻿id,type,description,lat,lng,confidence,status,createdAt,deviceId
-R1700000000001,Accident,前方兩車追撞，占用外側車道,24.147736,120.673648,Pending,Active,2026-12-27T08:10:00Z,dev_sample_001
-R1700000000002,Construction,道路施工，請改道,24.161234,120.646789,Verified,Active,2026-12-27T08:15:30Z,dev_sample_002
-R1700000000003,Pothole,路面坑洞，機車注意,24.135678,120.684321,Pending,Active,2026-12-27T08:20:00Z,dev_sample_001
-R1700000000004,Obstacle,掉落大型物件,24.120111,120.655222,Pending,Active,2026-12-27T08:25:00Z,dev_sample_003
-R1700000000005,IllegalParking,違規臨停影響車流,24.175900,120.640100,Pending,Active,2026-12-27T08:30:00Z,dev_sample_002
