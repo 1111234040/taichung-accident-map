@@ -1,0 +1,144 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>&#x41;&#x49; &#x4E8B;&#x6545;&#x71B1;&#x9EDE;&#x5206;&#x6790;&#x8207;&#x5373;&#x6642;&#x9810;&#x8B66;&#x7CFB;&#x7D71;</title>
+  <link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+  <link rel="stylesheet" href="style.css" />
+</head>
+<body>
+  <div id="loading" class="loading-overlay">
+    <div class="loading-box">
+      <div class="spinner"></div>
+      <p>&#x8CC7;&#x6599;&#x5EAB;&#x8F09;&#x5165;&#x4E2D;&#x2026;</p>
+    </div>
+  </div>
+  <header class="topbar">
+    <div class="brand">
+      <span class="logo">&#x1F6A6;</span>
+      <div>
+        <h1>&#x41;&#x49; &#x4E8B;&#x6545;&#x71B1;&#x9EDE;&#x5206;&#x6790;&#x8207;&#x5373;&#x6642;&#x9810;&#x8B66;&#x7CFB;&#x7D71;</h1>
+        <p class="subtitle">&#x53F0;&#x4E2D;&#x5E02; - &#x6B77;&#x53F2;&#x4E8B;&#x6545;&#x71B1;&#x9EDE; - &#x5373;&#x6642;&#x8A9E;&#x97F3;&#x9810;&#x8B66; - &#x793E;&#x7FA4;&#x56DE;&#x5831;</p>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button id="btn-toggle-sidebar" class="btn btn-ghost" title="&#x6536;&#x5408;/&#x5C55;&#x958B;&#x5074;&#x908A;&#x6B04;">&#x2630; &#x5074;&#x6B04;</button>
+      <button id="btn-gps" class="btn btn-primary" title="&#x4F7F;&#x7528;&#x771F;&#x5BE6; GPS">&#x1F4CD; &#x958B;&#x555F; GPS</button>
+      <button id="btn-sim" class="btn btn-secondary" title="&#x6A21;&#x64EC;&#x884C;&#x8ECA;">&#x1F697; &#x6A21;&#x64EC;&#x884C;&#x8ECA;</button>
+      <button id="btn-report" class="btn btn-danger" title="&#x56DE;&#x5831;&#x8DEF;&#x6CC1;">&#x26A0;&#xFE0F; &#x56DE;&#x5831;&#x8DEF;&#x6CC1;</button>
+      <button id="btn-dark" class="btn btn-circular" title="&#x5207;&#x63DB;&#x6DF1;&#x6DFA;&#x8272;">&#x1F319;</button>
+    </div>
+  </header>
+
+  <div class="main-layout">
+    <aside class="left-sidebar">
+      <section class="card">
+        <h2>&#x5716;&#x5C64;</h2>
+        <label class="checkbox"><input type="checkbox" id="layer-hotspots" checked /> &#x4E8B;&#x6545;&#x71B1;&#x9EDE;</label>
+        <label class="checkbox"><input type="checkbox" id="layer-reports" checked /> &#x793E;&#x7FA4;&#x56DE;&#x5831;</label>
+      </section>
+
+      <section class="card stats">
+        <h2>&#x7D71;&#x8A08;</h2>
+        <label>&#x884C;&#x653F;&#x5340;
+          <select id="filter-district">
+            <option value="all">&#x5168;&#x90E8;</option>
+          </select>
+        </label>
+        <label>&#x98A8;&#x96AA;&#x7B49;&#x7D1A;
+          <select id="filter-risk">
+            <option value="all">&#x5168;&#x90E8;</option>
+            <option value="high">&#x9AD8;&#x98A8;&#x96AA;</option>
+            <option value="medium">&#x4E2D;&#x98A8;&#x96AA;</option>
+            <option value="low">&#x4F4E;&#x98A8;&#x96AA;</option>
+          </select>
+        </label>
+        <label>&#x9810;&#x8B66;&#x534A;&#x5F91; (m)
+          <input type="range" id="warn-radius" min="100" max="500" step="50" value="200" />
+          <span id="warn-radius-val">200</span>
+        </label>
+        <label class="checkbox"><input type="checkbox" id="voice-enabled" checked /> &#x555F;&#x7528;&#x8A9E;&#x97F3;&#x64AD;&#x5831;</label>
+        <div class="stat-row"><span>&#x4E8B;&#x6545;&#x7E3D;&#x6578;</span><strong id="stat-accidents">0</strong></div>
+        <div class="stat-row"><span>&#x71B1;&#x9EDE;&#x6578;&#x91CF;</span><strong id="stat-hotspots">0</strong></div>
+        <div class="stat-row"><span>&#x9AD8;&#x98A8;&#x96AA; (&#x7D05;)</span><strong id="stat-high" class="red">0</strong></div>
+        <div class="stat-row"><span>&#x4E2D;&#x98A8;&#x96AA; (&#x9EC3;)</span><strong id="stat-med" class="yellow">0</strong></div>
+        <div class="stat-row"><span>&#x4F4E;&#x98A8;&#x96AA; (&#x7DA0;)</span><strong id="stat-low" class="green">0</strong></div>
+        <div class="stat-row"><span>AI &#x5206;&#x6790;&#x71B1;&#x9EDE;</span><strong id="stat-ai">0</strong></div>
+        <div class="stat-row"><span>&#x793E;&#x7FA4;&#x56DE;&#x5831;</span><strong id="stat-reports">0</strong></div>
+        <p class="hint" style="margin:10px 0 0;">&#x8CC7;&#x6599;&#x5EAB;&#xFF1A;accidents.db</p>
+      </section>
+
+      <section class="card">
+        <h2>&#x63A7;&#x5236;&#x9762;&#x677F;</h2>
+        <div style="display:flex;gap:8px;flex-wrap:wrap;">
+          <button id="btn-sim-panel" class="btn btn-secondary">&#x1F697; &#x958B;&#x59CB;&#x6A21;&#x64EC;</button>
+          <button id="btn-sim-stop" class="btn btn-ghost">&#x23F9; &#x505C;&#x6B62;</button>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:8px;flex-wrap:wrap;">
+          <button id="btn-sim-prev" class="btn btn-ghost">&#x25C0; &#x4E0A;&#x4E00;&#x6B65;</button>
+          <button id="btn-sim-next" class="btn btn-ghost">&#x4E0B;&#x4E00;&#x6B65; &#x25B6;</button>
+        </div>
+        <p class="hint" style="margin-top:8px;">&#x65B9;&#x5411;&#x9375; &#x2190; &#x2192; &#x6B65;&#x9032;&#xFF1B;&#x6216;&#x4F7F;&#x7528;&#x6309;&#x9215;</p>
+      </section>
+
+      <section class="card">
+        <h2>&#x5716;&#x4F8B;</h2>
+        <div class="legend"><span class="dot red"></span> &#x9AD8;&#x98A8;&#x96AA;&#x71B1;&#x9EDE;</div>
+        <div class="legend"><span class="dot yellow"></span> &#x4E2D;&#x98A8;&#x96AA;&#x71B1;&#x9EDE;</div>
+        <div class="legend"><span class="dot green"></span> &#x4F4E;&#x98A8;&#x96AA;&#x71B1;&#x9EDE;</div>
+        <div class="legend"><span class="dot blue"></span> &#x4F7F;&#x7528;&#x8005;&#x4F4D;&#x7F6E;</div>
+        <div class="legend"><span class="dot orange"></span> &#x793E;&#x7FA4;&#x56DE;&#x5831;</div>
+      </section>
+    </aside>
+
+    <div class="right-main">
+      <div class="map-area">
+        <div id="map"></div>
+        <div id="status-bar" class="status-bar">&#x8CC7;&#x6599;&#x5EAB;&#x8F09;&#x5165;&#x4E2D;&#x2026;</div>
+      </div>
+      <div id="control-bar" class="control-bar">
+        <button id="btn-sim2" class="btn btn-secondary">&#x1F697; &#x958B;&#x59CB;&#x6A21;&#x64EC;</button>
+        <button id="btn-sim-stop2" class="btn btn-ghost">&#x23F9; &#x505C;&#x6B62;</button>
+        <button id="btn-sim-prev2" class="btn btn-ghost">&#x25C0; &#x4E0A;&#x4E00;&#x6B65;</button>
+        <button id="btn-sim-next2" class="btn btn-ghost">&#x4E0B;&#x4E00;&#x6B65; &#x25B6;</button>
+        <span class="sim-status">&#x65B9;&#x5411;&#x9375; &#x2190; &#x2192; &#x6B65;&#x9032;</span>
+      </div>
+    </div>
+  </div>
+
+  <!-- Info panel as floating overlay -->
+  <div id="info-panel" class="info-overlay">
+    <button id="info-close" class="info-close" title="&#x95DC;&#x9589;">&#x00D7;</button>
+    <div id="info-content">
+      <div class="info-empty">
+        <p>&#x9EDE;&#x64CA;&#x5730;&#x5716;&#x4E0A;&#x7684;&#x71B1;&#x9EDE;&#xFF0C;&#x67E5;&#x770B;&#x8A73;&#x7D30;&#x7D71;&#x8A08;</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Report modal -->
+  <div id="report-modal" class="modal hidden">
+    <div class="modal-content">
+      <h2>&#x26A0;&#xFE0F; &#x56DE;&#x5831;&#x8DEF;&#x6CC1;</h2>
+      <p class="hint">&#x8ACB;&#x65BC;&#x5B89;&#x5168;&#x72C0;&#x614B;&#x4E0B;&#x56DE;&#x5831;&#xFF08;&#x505C;&#x7B49;&#x7D05;&#x71C8;&#x6216;&#x505C;&#x8ECA;&#xFF09;</p>
+      <div class="report-types">
+        <button data-type="Accident">&#x1F697; &#x8ECA;&#x798D;&#x73FE;&#x5834;</button>
+        <button data-type="Construction">&#x1F6A7; &#x9053;&#x8DEF;&#x65BD;&#x5DE5;</button>
+        <button data-type="Obstacle">&#x1F4E6; &#x5927;&#x578B;&#x969C;&#x7919;&#x7269;</button>
+        <button data-type="Pothole">&#x1F573;&#xFE0F; &#x5751;&#x6D1E;</button>
+        <button data-type="IllegalParking">&#x1F6AB; &#x9055;&#x898F;&#x81E8;&#x505C;</button>
+        <button data-type="Other">&#x1F4DD; &#x5176;&#x4ED6;</button>
+      </div>
+      <textarea id="report-desc" placeholder="&#x63CF;&#x8FF0; (&#x9078;&#x586B;)"></textarea>
+      <div class="modal-actions">
+        <button id="btn-report-cancel" class="btn btn-ghost">&#x53D6;&#x6D88;</button>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+  <script src="vendor/sql-wasm.js"></script>
+  <script src="app.js"></script>
+</body>
+</html>
